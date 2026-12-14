@@ -220,7 +220,7 @@
 <div class="hero">
   <h1>🔥 热梗洞察系统</h1>
   <div class="sub">功能说明文档</div>
-  <div class="meta">v1.0 · 2026-03-27 · 用户社区组</div>
+  <div class="meta">v1.1 · 2026-04-08 · 用户社区组</div>
 </div>
 
 <div class="container">
@@ -304,12 +304,15 @@
   </ul>
 
   <h3>2.5 多群支持</h3>
+  <p>系统支持 <strong>4 个群</strong>，由 3 个企微智能机器人分别服务：</p>
   <table>
-    <tr><th>群</th><th>说明</th></tr>
-    <tr><td>热梗主群</td><td>日常工作群，正式推送</td></tr>
-    <tr><td>体验群</td><td>测试用途</td></tr>
+    <tr><th>群</th><th>机器人</th><th>说明</th></tr>
+    <tr><td>自测群</td><td>热梗主群 Bot</td><td>开发调试 & 自测推送</td></tr>
+    <tr><td>内部热点测试群</td><td>体验群 Bot</td><td>小范围内测</td></tr>
+    <tr><td>策划小群</td><td rowspan="2">灵宝群 Bot</td><td>策划团队查阅</td></tr>
+    <tr><td>运营大群（1000+ 人）</td><td>正式推送，面向全运营团队</td></tr>
   </table>
-  <p>推送周报时默认 <strong>广播到所有群</strong>。</p>
+  <div class="tip">推送周报时可在弹窗中 <strong>勾选目标群</strong>，支持分步推送：先自测群确认 → 再推测试群 → 最后推策划群 + 运营大群。已推送的群会显示 ✅ 标记。</div>
 </section>
 
 <!-- 三、Web 网页录入 -->
@@ -411,39 +414,48 @@
   <h3>7.1 操作流程</h3>
   <ol>
     <li><strong>选择日期范围</strong>（默认：本周一 ~ 今天）</li>
-    <li><strong>点击「👀 预览周报」</strong>
+    <li><strong>点击「🔍 筛选热梗」</strong> — 展示该时间段内的梗列表
       <ul>
-        <li>自动过滤灰色梗</li>
-        <li>按等级排序：红 &gt; 橙 &gt; 蓝</li>
-        <li>生成 16:9 宽屏 HTML 周报（四列卡片布局）</li>
-        <li>前端截图生成缩略图预览（点击可全屏查看）</li>
+        <li>灰色梗默认不勾选，红/橙/蓝默认勾选</li>
+        <li>可手动勾选/取消，不影响原始等级</li>
       </ul>
     </li>
-    <li><strong>点击「📥 下载 HTML 周报」</strong>（可选）— 下载完整 HTML 文件到本地</li>
-    <li><strong>点击「📣 推送到企微群」</strong></li>
+    <li><strong>点击「👀 预览周报」</strong> — 用勾选的梗生成周报
+      <ul>
+        <li>按等级排序：红 &gt; 橙 &gt; 蓝</li>
+        <li>根据梗数量自动调整排版（4档自适应）</li>
+        <li>点击预览图可全屏查看</li>
+      </ul>
+    </li>
+    <li><strong>点击「📣 推送到企微群」</strong>
+      <ul>
+        <li>弹出群选择弹窗，勾选要推送的群</li>
+        <li>点「确认推送」开始逐群推送</li>
+        <li>已推群显示绿色 ✅ 标记，弹窗不关闭，方便继续推下一批</li>
+      </ul>
+    </li>
   </ol>
+  <div class="tip">推荐流程：先勾自测群 → 确认效果 OK → 再勾测试群 → OK → 最后勾策划群 + 运营大群。</div>
 
-  <h3>7.2 推送三步流程</h3>
+  <h3>7.2 推送内容（每个群收到两条消息）</h3>
   <div class="flow">
     <span class="flow-step">① Markdown 清单</span>
     <span class="flow-arrow">→</span>
-    <span class="flow-step">② 截图图片</span>
-    <span class="flow-arrow">→</span>
-    <span class="flow-step">③ 同步腾讯文档</span>
+    <span class="flow-step">② 周报截图</span>
   </div>
   <table>
-    <tr><th>步骤</th><th>内容</th><th>说明</th></tr>
-    <tr><td>① Markdown 清单</td><td>文字版热梗列表</td><td>含编号、链接、概括、官号跟进、作者激励，广播到所有群</td></tr>
-    <tr><td>② 截图图片</td><td>服务端 Puppeteer 自动截图</td><td>自动压缩到 2MB 以内，以图片消息发送</td></tr>
-    <tr><td>③ 同步腾讯文档</td><td>自动写入智能表格</td><td>后台静默执行</td></tr>
+    <tr><th>消息</th><th>内容</th><th>说明</th></tr>
+    <tr><td>① Markdown 清单</td><td>文字版热梗列表</td><td>含编号、视频链接、一句话概括、📌【官号跟进】、🎁【作者激励】</td></tr>
+    <tr><td>② 周报截图</td><td>服务端 Puppeteer 自动截图</td><td>750px 竖版两列卡片，一整张图推送</td></tr>
   </table>
 
   <h3>7.3 周报样式</h3>
   <ul>
-    <li><strong>封面页</strong>：标题「热梗洞察周报」+ 词云展示本期热梗 + 日期范围 + 署名「by 用户社区组」</li>
-    <li><strong>内容页</strong>：每页 4 张卡片，竖版图片区域 520px 高，无图卡片用随机 emoji 占位</li>
+    <li><strong>封面</strong>：标题「热梗洞察周报」+ 词云展示本期热梗 + 日期范围 + 署名「by 用户社区组」</li>
+    <li><strong>卡片布局</strong>：750px 竖版，两列卡片，自适应排版（根据梗数量自动调整图片高度、间距、是否显示词云/描述）</li>
     <li>🎮 王者相关卡片有游戏手柄 badge 标注</li>
-    <li>卡片包含：截图、梗名称、一句话概括、来源链接、官号跟进、作者激励</li>
+    <li>卡片包含：截图、梗名称、一句话概括、来源链接</li>
+    <li>有官号跟进 / 作者激励的梗会在卡片底部展示跟进信息</li>
   </ul>
 </section>
 
@@ -525,10 +537,11 @@
     <h4>场景 C：生成并推送周报</h4>
     <ol>
       <li>切到「📊 周报」Tab</li>
-      <li>选择日期范围</li>
-      <li>点「👀 预览周报」确认内容</li>
-      <li>点「📣 推送到企微群」</li>
-      <li>等待推送完成（文字 + 图片 + 腾讯文档同步）</li>
+      <li>选择日期范围 → 点「🔍 筛选热梗」</li>
+      <li>勾选/取消想要推送的梗</li>
+      <li>点「👀 预览周报」确认内容和排版</li>
+      <li>点「📣 推送到企微群」→ 弹窗选群</li>
+      <li>先推自测群验证 → 再推测试群 → 最后推大群</li>
     </ol>
   </div>
 
@@ -557,7 +570,7 @@
 </section>
 
 <div class="footer">
-  本文档由热梗洞察系统生成 · 用户社区组 · 2026-03-27
+  本文档由热梗洞察系统生成 · 用户社区组 · 2026-04-08
 </div>
 
 </div>

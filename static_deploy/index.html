@@ -2260,17 +2260,20 @@ window.addEventListener('load', function() {
     showToast('📥 下载已开始', 'success');
   });
 
-  // ===== 群名映射（按 chatid 首次出现顺序排序后匹配） =====
-  // 群名在前端维护，按录入顺序匹配
-  // 顺序：①自测群 ②内部热点测试群 ③策划群 ④运营大群（可扩展）
-  const CHAT_GROUP_CONFIG = [
-    { name: '自测群', emoji: '🧪', tag: '测试', tagColor: '#94a3b8' },
-    { name: '内部热点测试群', emoji: '🔬', tag: '测试', tagColor: '#94a3b8' },
-    { name: '策划群', emoji: '📋', tag: '正式', tagColor: '#f59e0b' },
-    { name: '运营大群', emoji: '📢', tag: '正式', tagColor: '#ef4444' },
-    { name: '备用群', emoji: '💬', tag: '', tagColor: '#94a3b8' }
-  ];
-  let _chatNamesByOrder = CHAT_GROUP_CONFIG.map(c => c.name);
+  // ===== 群名映射（按 chatid 固定对应，不受列表顺序影响） =====
+  // 新增群：在群里 @机器人 发「帮助」→ 打开 /webhook/aibot/chats 找到新 chatid → 在下面加一行
+  // 未登记的群会显示为「未命名群 + chatid 尾号」，不会串名
+  const CHAT_GROUP_MAP = {
+    'wrkSFfCgAA_4ywmlvYyZmOXzc5qjTzRA': { name: '自测群',         emoji: '🧪', tag: '测试', tagColor: '#94a3b8' },
+    'wrkSFfCgAA_0lg0KKHiJLpRB0qPvNsbQ': { name: '内部热点测试群', emoji: '🔬', tag: '测试', tagColor: '#94a3b8' },
+    'wrkSFfCgAAVOY-4kz1YSL7P2bn6sYDcw': { name: '策划群',         emoji: '📋', tag: '正式', tagColor: '#f59e0b' },
+    'wrkSFfCgAAw18DiKMhcrOEWO_CClePRQ': { name: '运营大群',       emoji: '📢', tag: '正式', tagColor: '#ef4444' },
+    'wrkSFfCgAAx23e5fe8Dg6FKJcBsMq5og': { name: '备用群',         emoji: '💬', tag: '',     tagColor: '#94a3b8' },
+    'wrkSFfCgAAP9xD5IPOHkPVT22szIuqGA': { name: 'to策划',         emoji: '🎯', tag: '正式', tagColor: '#f59e0b' }
+  };
+  function getChatGroupCfg(chatid) {
+    return CHAT_GROUP_MAP[chatid] || { name: '未命名群 …' + String(chatid || '').slice(-6), emoji: '💬', tag: '', tagColor: '#94a3b8' };
+  }
   window._selectedChatIds = new Set();
   window._pushedChatIds = new Set(); // 本轮已推送成功的群
 
@@ -2297,11 +2300,7 @@ window.addEventListener('load', function() {
     listEl.innerHTML = '<div style="text-align:center;padding:16px;color:#999">⏳ 加载中...</div>';
     // 显示已推送提示
     if (window._pushedChatIds.size > 0) {
-      const pushedNames = [...window._pushedChatIds].map(cid => {
-        const allChats = window._lastChatList || [];
-        const idx = allChats.findIndex(c => c.chatid === cid);
-        return (CHAT_GROUP_CONFIG[idx] || {}).name || cid.substring(0, 8);
-      });
+      const pushedNames = [...window._pushedChatIds].map(cid => getChatGroupCfg(cid).name);
       pushedEl.textContent = '✅ 本轮已推送: ' + pushedNames.join(', ');
       pushedEl.style.display = 'block';
     } else {
@@ -2317,7 +2316,7 @@ window.addEventListener('load', function() {
       }
       let html = '';
       chats.forEach((chat, idx) => {
-        const cfg = CHAT_GROUP_CONFIG[idx] || { name: '群 ' + (idx + 1), emoji: '💬', tag: '', tagColor: '#94a3b8' };
+        const cfg = getChatGroupCfg(chat.chatid);
         const isAuth = chat.authenticated;
         const isPushed = window._pushedChatIds.has(chat.chatid);
         const checked = isAuth && window._selectedChatIds.has(chat.chatid);

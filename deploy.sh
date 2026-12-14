@@ -2,7 +2,8 @@
 # =============================================================
 # meme-bot 一键部署脚本（不依赖 Knot CLI）
 # 用法：在 CVM 上执行  bash /root/meme-bot/deploy.sh
-# 作用：拉取最新代码 -> 同步到运行目录 -> 重启 PM2 服务 -> 健康检查
+# 作用：拉取最新代码 -> 同步到运行目录 -> 重启 meme-bot 自己的 PM2 进程 -> 健康检查
+# 注意：只重启 api-server + aibot-client，不动 meme-web / meme-sync
 # =============================================================
 set -e
 
@@ -23,12 +24,12 @@ cp "$RUN_DIR"/aibot-client.js /root/aibot-client.js
 echo "==> [4/6] 同步静态前端页面"
 cp "$REPO_DIR"/static_deploy/index.html "$RUN_DIR"/public/index.html
 
-echo "==> [5/6] 重启服务（先清理游离进程占用的 3000 端口）"
+echo "==> [5/6] 重启 meme-bot 自己的进程（只动 api-server + aibot-client，不碰 meme-web）"
 cd "$RUN_DIR"
-pm2 stop all || true
+pm2 stop api-server aibot-client || true
 fuser -k 3000/tcp 2>/dev/null || true
 sleep 1
-pm2 start all
+pm2 start api-server aibot-client || pm2 start all
 sleep 3
 
 echo "==> [6/6] 健康检查"
@@ -36,4 +37,4 @@ echo -n "版本接口返回: "
 curl -s http://127.0.0.1:3000/version || echo "（/version 无响应，请检查 pm2 logs）"
 echo ""
 echo "==> 部署完成 ✅"
-echo "如需查看日志: pm2 logs"
+echo "如需查看日志: pm2 logs api-server / pm2 logs aibot-client"
